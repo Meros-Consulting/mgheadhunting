@@ -146,7 +146,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           <div className="space-y-4">
             <Wordmark
               variant="light"
-              size="sm"
+              size="md"
               showSubtitle
               customLogoUrl={footer.logoDarkUrl || footer.logoUrl}
               customLogoAlt={footer.logoDarkAlt || footer.logoAlt}
@@ -227,10 +227,6 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                 <a href={`mailto:${footer.directDeskEmail}`} className="text-teal-300 hover:underline">
                   {footer.directDeskEmail}
                 </a>
-              </div>
-              <div>
-                <span className="text-steel-400 block text-[11px]">Headquarters</span>
-                <span>{footer.headquarters}</span>
               </div>
               <div className="pt-2 flex items-center gap-1.5 text-steel-400 text-[11px]">
                 <Clock className="w-3 h-3 text-teal-400" />

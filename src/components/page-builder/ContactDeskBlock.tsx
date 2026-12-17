@@ -5,7 +5,7 @@ import { ContactDeskBlockData } from '../../lib/contentful/types';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { SectionDivider } from '../ui/SectionDivider';
-import { Mail, Phone, MapPin, ShieldCheck, Lock } from 'lucide-react';
+import { Mail, Phone, ShieldCheck, Lock } from 'lucide-react';
 
 export interface ContactDeskBlockProps {
   data: ContactDeskBlockData;
@@ -79,22 +79,6 @@ export const ContactDeskBlock: React.FC<ContactDeskBlockProps> = ({
                     >
                       {data.phone}
                     </a>
-                  </div>
-                </div>
-              )}
-
-              {data.headquarters && (
-                <div className="flex items-start gap-4 p-4 bg-canvas-light border border-steel-200">
-                  <div className="w-10 h-10 bg-navy-900 text-white flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4 text-teal-400" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-steel-500 block">
-                      Headquarters &amp; Jurisdiction
-                    </span>
-                    <span className="font-display text-sm font-bold text-navy-900">
-                      {data.headquarters}
-                    </span>
                   </div>
                 </div>
               )}

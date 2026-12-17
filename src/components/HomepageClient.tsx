@@ -8,6 +8,7 @@ import { SectorMatrixSection } from './sections/SectorMatrixSection';
 import { DifferenceSection } from './sections/DifferenceSection';
 import { SearchProcessSection } from './sections/SearchProcessSection';
 import { InsightsSection } from './sections/InsightsSection';
+import { FaqAccordionBlock } from './page-builder/FaqAccordionBlock';
 import { ContactFooterSection } from './sections/ContactFooterSection';
 import { InitiateSearchModal } from './ui/InitiateSearchModal';
 import { ArticleModal } from './ui/ArticleModal';
@@ -94,6 +95,16 @@ export function HomepageClient({ data: initialData }: HomepageClientProps) {
           onReadArticle={(article) => setSelectedArticle(article)}
           onRequestReport={() => handleOpenSearchModal('Executive Remuneration Benchmark')}
         />
+
+        {data.faq && data.faq.items && data.faq.items.length > 0 && (
+          <FaqAccordionBlock
+            id="faq"
+            data={data.faq}
+            maxItems={5}
+            viewAllHref="/faq"
+            viewAllLabel="View All FAQs"
+          />
+        )}
       </main>
 
       {/* Footer - 100% Supplied from Contentful */}

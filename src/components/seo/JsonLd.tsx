@@ -42,7 +42,7 @@ export function OrganizationSchema() {
       "jobTitle": "Founder & Managing Director",
       "url": "https://mgheadhunting.com/about",
       "sameAs": [
-        "https://www.linkedin.com/in/mark-goldsmith-mgh/"
+        "https://www.linkedin.com/in/markgoldsmith2/"
       ],
       "knowsAbout": [
         "Executive Search",
@@ -136,7 +136,7 @@ export function PersonSchema({
       "C-Suite Leadership Assessment"
     ],
     "sameAs": [
-      "https://www.linkedin.com/in/mark-goldsmith-mgh/"
+      "https://www.linkedin.com/in/markgoldsmith2/"
     ]
   };
   return <JsonLd schema={schema} />;

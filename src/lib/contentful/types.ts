@@ -282,6 +282,7 @@ export interface HomepageContentfulData {
   difference: DifferenceSectionData;
   process: SearchProcessSectionData;
   insights: InsightsSectionData;
+  faq?: FaqAccordionBlockData;
   aboutPartner: AboutPartnerSectionData;
   contactFooter: ContactFooterSectionData;
 }

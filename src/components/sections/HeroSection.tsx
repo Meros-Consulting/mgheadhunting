@@ -22,7 +22,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const hero = data || fallbackHeroData;
 
   return (
-    <section className="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden border-b border-steel-300 bg-canvas-light">
+    <section className="relative pt-32 pb-16 lg:pt-40 lg:pb-24 overflow-hidden border-b border-steel-300 bg-canvas-light">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           
@@ -40,14 +40,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-900 tracking-tight leading-[1.15]">
-              {hero.headline}{' '}
-              <span className="text-teal-700 relative inline-block">
-                {hero.highlightedPhrase}
-                {/* Precision Teal Hairline Underline */}
-                <span className="absolute bottom-1 left-0 right-0 h-[2.5px] bg-teal-600" />
-              </span>
-            </h1>
+            <div>
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-900 tracking-tight leading-[1.15]">
+                {hero.headline}{' '}
+                <span className="text-teal-700">
+                  {hero.highlightedPhrase}
+                </span>
+              </h1>
+              {/* Precision Teal Accent Rule — shortened and positioned one line below headline */}
+              <div className="mt-5 h-[3px] w-24 sm:w-28 bg-teal-600" aria-hidden="true" />
+            </div>
 
             {/* Senior Executive Subtitle */}
             <p className="text-base sm:text-lg text-steel-700 leading-relaxed max-w-2xl font-normal">

@@ -85,7 +85,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
             {/* Desktop Wordmark */}
             <div className="hidden sm:block">
               <Wordmark
-                size={isScrolled ? 'sm' : 'md'}
+                size={isScrolled ? 'md' : 'lg'}
                 showSubtitle={!isScrolled}
                 customLogoUrl={mainLogoUrl}
                 customLogoAlt={mainLogoAlt}

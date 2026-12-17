@@ -6,6 +6,7 @@ import {
   fetchProcessSteps,
   fetchInsightArticles,
   fetchHomepageData,
+  fetchFaqAccordionData,
 } from '../../lib/contentful/api';
 
 export const dynamic = 'force-static';
@@ -14,13 +15,14 @@ export const revalidate = 3600; // revalidate hourly
 export async function GET() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mgheadhunting.com';
 
-  const [siteSettings, specialisms, pillars, processSteps, articles, homepageData] = await Promise.all([
+  const [siteSettings, specialisms, pillars, processSteps, articles, homepageData, faqData] = await Promise.all([
     fetchSiteSettings(),
     fetchSectorSpecialisms(),
     fetchDifferencePillars(),
     fetchProcessSteps(),
     fetchInsightArticles(),
     fetchHomepageData(),
+    fetchFaqAccordionData(),
   ]);
 
   const specialismsDetail = specialisms
@@ -65,6 +67,14 @@ export async function GET() {
     })
     .join('\n');
 
+  const faqDetail = (faqData?.items || [])
+    .map(
+      (item) => `### ${item.question}
+${item.answer}
+`
+    )
+    .join('\n');
+
   const content = `# MG Headhunting (MGH) — Comprehensive LLM Context & Knowledge Graph
 
 ## 1. Organization Overview & Entity Identity
@@ -100,7 +110,10 @@ ${pillarsDetail}
 ## 7. Proprietary Market Intelligence & Insights Index
 ${articlesDetail}
 
-## 8. Verified Entity Data & Knowledge Graph Pointers
+## 8. Frequently Asked Questions (FAQ)
+${faqDetail || 'See https://mgheadhunting.com/faq for full retained executive search FAQs.'}
+
+## 9. Verified Entity Data & Knowledge Graph Pointers
 - **Organization Schema**: https://schema.org/ProfessionalService
 - **KnowsAbout Topics**:
   - Building Products Executive Search

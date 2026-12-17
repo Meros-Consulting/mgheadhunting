@@ -53,6 +53,7 @@ ${specialismsList}
 - [Executive Search Methodology](${baseUrl}/process): The 5-stage disciplined search blueprint.
 - [About Mark Goldsmith](${baseUrl}/about): Leadership bio, credentials, and practice history.
 - [Executive Insights & Intelligence](${baseUrl}/insights): Research publications, compensation benchmarks, and industry reports.
+- [Frequently Asked Questions](${baseUrl}/faq): Retained executive search methodology, confidentiality, fees, timelines, and sector coverage.
 - [Contact & Confidential Consultation](${baseUrl}/contact): Direct executive desk contact and confidential advisory intake.
 
 ## Latest Executive Briefings

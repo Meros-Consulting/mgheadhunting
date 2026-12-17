@@ -15,12 +15,40 @@ export interface InsightsSectionProps {
   articles?: (InsightArticleFields | any)[];
   onReadArticle?: (article: InsightArticleFields) => void;
   onRequestReport?: () => void;
+  maxItems?: number;
+  curateForHomepage?: boolean;
 }
+
+const isCaseStudyArticle = (a: InsightArticleFields) => {
+  const cat = (a.category || '').toUpperCase();
+  const title = (a.title || '').toUpperCase();
+  const slug = (a.slug || '').toUpperCase();
+  return (
+    cat.includes('CASE') ||
+    cat.includes('STUDY') ||
+    title.includes('CASE STUDY') ||
+    slug.includes('CASE-STUDY')
+  );
+};
+
+const isPriorityHomepageInsight = (a: InsightArticleFields) => {
+  const haystack = `${a.title || ''} ${a.slug || ''}`.toLowerCase();
+  return (
+    haystack.includes('alistair') ||
+    haystack.includes('higgins') ||
+    haystack.includes('michelle') ||
+    haystack.includes('wright') ||
+    haystack.includes('hiring a senior leader') ||
+    haystack.includes('hiring-a-senior-leader')
+  );
+};
 
 export const InsightsSection: React.FC<InsightsSectionProps> = ({
   data,
   articles,
   onReadArticle,
+  maxItems = 8,
+  curateForHomepage = true,
 }) => {
   const [selectedTag, setSelectedTag] = useState<'ALL' | 'CASE STUDIES' | 'INSIGHTS'>('ALL');
 
@@ -41,6 +69,49 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
     });
   }, [rawArticles]);
 
+  // Curate a balanced homepage selection (default max 8: key interviews/guide + 4-5 case studies)
+  // while keeping the full catalogue on the dedicated /insights page.
+  const curatedArticles = useMemo(() => {
+    if (!curateForHomepage || normalizedArticles.length <= maxItems) {
+      return normalizedArticles;
+    }
+
+    const picked: (InsightArticleFields & { sys?: any })[] = [];
+    const seen = new Set<string>();
+    const addIfNew = (item: InsightArticleFields & { sys?: any }) => {
+      const key = item.sys?.id || item.slug || item.title;
+      if (!key || seen.has(key) || picked.length >= maxItems) return;
+      seen.add(key);
+      picked.push(item);
+    };
+
+    // 1. Always keep explicitly prioritized homepage insights (interviews & complete guide)
+    normalizedArticles.filter(isPriorityHomepageInsight).forEach(addIfNew);
+
+    // 2. Add featured case studies first, then remaining case studies (up to 5 case studies)
+    const caseStudyTarget = Math.min(5, Math.max(0, maxItems - picked.length));
+    let caseStudiesAdded = 0;
+    const addCaseStudy = (item: InsightArticleFields & { sys?: any }) => {
+      if (caseStudiesAdded >= caseStudyTarget) return;
+      const before = picked.length;
+      addIfNew(item);
+      if (picked.length > before) caseStudiesAdded++;
+    };
+
+    normalizedArticles
+      .filter((a) => isCaseStudyArticle(a) && a.isFeatured)
+      .forEach(addCaseStudy);
+    normalizedArticles
+      .filter((a) => isCaseStudyArticle(a) && !a.isFeatured)
+      .forEach(addCaseStudy);
+
+    // 3. Fill any remaining slots with other featured articles, then latest articles
+    normalizedArticles.filter((a) => a.isFeatured).forEach(addIfNew);
+    normalizedArticles.forEach(addIfNew);
+
+    return picked;
+  }, [curateForHomepage, maxItems, normalizedArticles]);
+
   const sectionLabel = data?.sectionLabel || 'Market Intelligence';
   const sectionTitle = data?.title || 'Case Studies & Market Insights';
   const sectionDesc =
@@ -49,17 +120,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
 
   const filteredArticles = useMemo(() => {
     if (selectedTag === 'ALL') {
-      return normalizedArticles;
+      return curatedArticles;
     }
-    return normalizedArticles.filter((a) => {
-      const cat = (a.category || '').toUpperCase();
-      const title = (a.title || '').toUpperCase();
-      const slug = (a.slug || '').toUpperCase();
-      const isCaseStudy =
-        cat.includes('CASE') ||
-        cat.includes('STUDY') ||
-        title.includes('CASE STUDY') ||
-        slug.includes('CASE-STUDY');
+    return curatedArticles.filter((a) => {
+      const isCaseStudy = isCaseStudyArticle(a);
 
       if (selectedTag === 'CASE STUDIES') {
         return isCaseStudy;
@@ -69,7 +133,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
       }
       return true;
     });
-  }, [selectedTag, normalizedArticles]);
+  }, [selectedTag, curatedArticles]);
 
   return (
     <section id="insights" className="py-20 lg:py-28 bg-canvas-light border-b border-steel-300 relative">
@@ -157,6 +221,20 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
             );
           })}
         </div>
+
+        {/* Bottom CTA to full Insights archive when curated */}
+        {curateForHomepage && normalizedArticles.length > curatedArticles.length && (
+          <div className="mt-10 flex justify-center">
+            <Link
+              href="/insights"
+              onClick={() => trackEvent('cta_click', 'Navigation', 'View All Insights Archive')}
+              className="inline-flex items-center gap-2 px-6 py-3 text-xs sm:text-sm font-sans font-semibold uppercase tracking-wider bg-navy-900 text-white hover:bg-teal-700 transition-colors border border-navy-900 hover:border-teal-700"
+            >
+              <span>View All {normalizedArticles.length} Insights &amp; Case Studies</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
 
       </div>
     </section>

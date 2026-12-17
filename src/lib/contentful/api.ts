@@ -17,6 +17,7 @@ import {
   HomepageContentfulData,
   ModularPageData,
   PageSectionBlock,
+  FaqAccordionBlockData,
 } from './types';
 
 
@@ -211,13 +212,69 @@ export async function fetchInsightBySlug(slug: string, preview = false): Promise
   return null;
 }
 
+export async function fetchFaqAccordionData(preview = false): Promise<FaqAccordionBlockData | null> {
+  try {
+    const client = getContentfulClient(preview);
+
+    // 1. Prefer the FAQ accordion block embedded in the modularPage with slug 'faq'
+    const pageResponse = await client.getEntries<any>({
+      content_type: 'modularPage',
+      'fields.slug': 'faq',
+      include: 4,
+      limit: 1,
+    });
+
+    if (pageResponse.items && pageResponse.items.length > 0) {
+      const rawSections = Array.isArray((pageResponse.items[0].fields as any)?.sections)
+        ? (pageResponse.items[0].fields as any).sections
+        : [];
+      for (const rawSection of rawSections) {
+        const normalized = normalizeSectionBlock(rawSection);
+        if (normalized && normalized.type === 'faqAccordion' && normalized.items.length > 0) {
+          return normalized;
+        }
+      }
+    }
+
+    // 2. Otherwise check standalone blockFaqAccordion entries
+    const blockResponse = await client.getEntries<any>({
+      content_type: 'blockFaqAccordion',
+      include: 2,
+      limit: 1,
+    });
+
+    if (blockResponse.items && blockResponse.items.length > 0) {
+      const normalized = normalizeSectionBlock(blockResponse.items[0]);
+      if (normalized && normalized.type === 'faqAccordion' && normalized.items.length > 0) {
+        return normalized;
+      }
+    }
+  } catch (err) {
+    console.warn('[Contentful API] fetchFaqAccordionData error, falling back:', err);
+  }
+
+  // 3. Fallback to local FAQ modular page definition
+  const fallbackFaqPage = fallbackModularPages['faq'];
+  if (fallbackFaqPage) {
+    const faqSection = fallbackFaqPage.sections.find(
+      (sec): sec is FaqAccordionBlockData => sec.type === 'faqAccordion'
+    );
+    if (faqSection && faqSection.items.length > 0) {
+      return faqSection;
+    }
+  }
+
+  return null;
+}
+
 export async function fetchHomepageData(preview = false): Promise<HomepageContentfulData> {
-  const [siteSettings, specialisms, pillars, steps, articles] = await Promise.all([
+  const [siteSettings, specialisms, pillars, steps, articles, faq] = await Promise.all([
     fetchSiteSettings(preview),
     fetchSectorSpecialisms(preview),
     fetchDifferencePillars(preview),
     fetchProcessSteps(preview),
     fetchInsightArticles(preview),
+    fetchFaqAccordionData(preview),
   ]);
 
   let cmsData: Partial<HomepageEntryFields> = {};
@@ -316,6 +373,7 @@ export async function fetchHomepageData(preview = false): Promise<HomepageConten
       reportBannerCtaText: cmsData.insightsReportBannerCtaText || 'Request Confidential Report',
       articles,
     },
+    faq: faq || undefined,
     aboutPartner: {
       sectionLabel: aboutPartnerBlockFields.sectionLabel || fallbackAboutPartnerData.sectionLabel,
       badge: aboutPartnerBlockFields.badge || fallbackAboutPartnerData.badge,
@@ -350,7 +408,11 @@ export async function fetchHomepageData(preview = false): Promise<HomepageConten
       headquarters: contactFooterBlockFields.headquarters || siteSettings.headquarters || fallbackContactFooterData.headquarters,
       complianceNotice: siteSettings.icoRegistrationNumber || fallbackContactFooterData.complianceNotice,
       copyright: siteSettings.copyrightText || fallbackContactFooterData.copyright,
-      linkedinUrl: siteSettings.linkedinUrl || fallbackContactFooterData.linkedinUrl,
+      linkedinUrl:
+        siteSettings.linkedinUrl &&
+        !/^https?:\/\/(www\.)?linkedin\.com\/?$/i.test(siteSettings.linkedinUrl.trim())
+          ? siteSettings.linkedinUrl
+          : fallbackContactFooterData.linkedinUrl,
       logoDarkUrl: getMediaAssetUrl(siteSettings.mainLogoDark || siteSettings.mainLogo),
       logoDarkAlt: siteSettings.mainLogoDarkAlt || siteSettings.mainLogoAlt,
       logoUrl: getMediaAssetUrl(siteSettings.mainLogo),
