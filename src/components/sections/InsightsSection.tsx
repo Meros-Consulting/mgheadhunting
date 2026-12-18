@@ -85,29 +85,30 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
       picked.push(item);
     };
 
-    // 1. Always keep explicitly prioritized homepage insights (interviews & complete guide)
-    normalizedArticles.filter(isPriorityHomepageInsight).forEach(addIfNew);
+    // 1. Always respect Contentful's "Featured" toggle (isFeatured === true) first
+    //    so Mark has full control over which articles & case studies appear on the homepage.
+    normalizedArticles.filter((a) => a.isFeatured === true).forEach(addIfNew);
 
-    // 2. Add featured case studies first, then remaining case studies (up to 5 case studies)
-    const caseStudyTarget = Math.min(5, Math.max(0, maxItems - picked.length));
-    let caseStudiesAdded = 0;
-    const addCaseStudy = (item: InsightArticleFields & { sys?: any }) => {
-      if (caseStudiesAdded >= caseStudyTarget) return;
-      const before = picked.length;
-      addIfNew(item);
-      if (picked.length > before) caseStudiesAdded++;
-    };
+    // 2. If fewer than maxItems are flagged Featured in Contentful, fill remaining slots
+    //    with the key interviews/guide first, then case studies, then latest articles.
+    if (picked.length < maxItems) {
+      normalizedArticles.filter(isPriorityHomepageInsight).forEach(addIfNew);
 
-    normalizedArticles
-      .filter((a) => isCaseStudyArticle(a) && a.isFeatured)
-      .forEach(addCaseStudy);
-    normalizedArticles
-      .filter((a) => isCaseStudyArticle(a) && !a.isFeatured)
-      .forEach(addCaseStudy);
+      const caseStudyTarget = Math.min(5, Math.max(0, maxItems - picked.length));
+      let caseStudiesAdded = 0;
+      const addCaseStudy = (item: InsightArticleFields & { sys?: any }) => {
+        if (caseStudiesAdded >= caseStudyTarget) return;
+        const before = picked.length;
+        addIfNew(item);
+        if (picked.length > before) caseStudiesAdded++;
+      };
 
-    // 3. Fill any remaining slots with other featured articles, then latest articles
-    normalizedArticles.filter((a) => a.isFeatured).forEach(addIfNew);
-    normalizedArticles.forEach(addIfNew);
+      normalizedArticles
+        .filter((a) => isCaseStudyArticle(a))
+        .forEach(addCaseStudy);
+
+      normalizedArticles.forEach(addIfNew);
+    }
 
     return picked;
   }, [curateForHomepage, maxItems, normalizedArticles]);

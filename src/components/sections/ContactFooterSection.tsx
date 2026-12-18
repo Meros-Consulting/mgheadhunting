@@ -148,7 +148,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
               variant="light"
               size="md"
               showSubtitle
-              customLogoUrl={footer.logoDarkUrl || footer.logoUrl}
+              customLogoUrl={
+                !footer.logoDarkUrl || footer.logoDarkUrl.includes('asset-logo-wordmark-dark')
+                  ? '/mgh-logo-dark.png'
+                  : footer.logoDarkUrl
+              }
               customLogoAlt={footer.logoDarkAlt || footer.logoAlt}
             />
             <p className="text-xs text-steel-400 leading-relaxed">

@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ShieldCheck, CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -20,6 +22,42 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreSpecialisms,
 }) => {
   const hero = data || fallbackHeroData;
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const [accentWidth, setAccentWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = headlineRef.current;
+    if (!el || typeof document === 'undefined') return;
+
+    const measureLastLine = () => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+      if (rects.length === 0) return;
+
+      const elRect = el.getBoundingClientRect();
+      // Find the bottom-most line (largest bottom coordinate) and take its rightmost edge
+      const maxBottom = Math.max(...rects.map((r) => r.bottom));
+      const lastLineRects = rects.filter((r) => Math.abs(r.bottom - maxBottom) <= 8);
+      const rightmost = Math.max(...lastLineRects.map((r) => r.right));
+      const computedWidth = Math.max(0, Math.round(rightmost - elRect.left));
+      if (computedWidth > 0) {
+        setAccentWidth(computedWidth);
+      }
+    };
+
+    measureLastLine();
+
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureLastLine) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', measureLastLine);
+    document.fonts?.ready?.then(measureLastLine);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measureLastLine);
+    };
+  }, [hero.headline, hero.highlightedPhrase]);
 
   return (
     <section className="relative pt-32 pb-16 lg:pt-40 lg:pb-24 overflow-hidden border-b border-steel-300 bg-canvas-light">
@@ -41,14 +79,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Main Headline */}
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-900 tracking-tight leading-[1.15]">
+              <h1
+                ref={headlineRef}
+                className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-900 tracking-tight leading-[1.15]"
+              >
                 {hero.headline}{' '}
                 <span className="text-teal-700">
                   {hero.highlightedPhrase}
                 </span>
               </h1>
-              {/* Precision Teal Accent Rule — shortened and positioned one line below headline */}
-              <div className="mt-5 h-[3px] w-24 sm:w-28 bg-teal-600" aria-hidden="true" />
+              {/* Precision Teal Accent Rule — positioned one line below headline and matched to end of final line */}
+              <div
+                className="mt-5 h-[3px] bg-teal-600 max-w-full transition-[width] duration-150"
+                style={{ width: accentWidth ? `${accentWidth}px` : '100%' }}
+                aria-hidden="true"
+              />
             </div>
 
             {/* Senior Executive Subtitle */}
